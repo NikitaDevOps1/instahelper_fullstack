@@ -1,0 +1,52 @@
+---
+- name: Create Vector user
+  user:
+    name: vector
+    system: yes
+    state: present
+    create_home: no
+    shell: /bin/false
+    home: /dev/null
+
+- name: Create conf folder
+  file:
+    path: "/etc/vector"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Create folders
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: vector
+    group: vector
+    mode: "0777"
+  with_items:
+    - /var/lib/vector
+    - /var/log/vector    
+
+- name: Copy vector binary
+  copy:
+    src: "vector"
+    dest: "/usr/bin/vector"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy yaml config
+  template:
+    src: "vector.yaml.j2"
+    dest: "/etc/vector/vector.yaml"
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy systemd config
+  copy:
+    src: "vector.service"
+    dest: "/lib/systemd/system"
+    owner: root
+    group: root
+    mode: "0755"

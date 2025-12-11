@@ -1,0 +1,24 @@
+---
+- name: Create folder
+  file:
+    path: "/storage/node_exporter"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy config files
+  copy:
+    src: "docker-compose.yml"
+    dest: "/storage/node_exporter"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Run compose up
+  shell: "docker compose up -d"
+  args:
+    chdir: /storage/node_exporter
+    executable: /bin/bash
+  ignore_errors: yes
+  when: not ansible_check_mode

@@ -1,0 +1,15 @@
+server.host: "0.0.0.0"
+server.port: 5601
+
+elasticsearch.hosts: ["http://{{ ansible_default_ipv4.address }}:9200"]
+
+logging:
+  appenders:
+    file:
+      type: file
+      fileName: /var/log/kibana/kibana.log
+      layout:
+        type: json
+  root:
+    level: info
+    appenders: [file]

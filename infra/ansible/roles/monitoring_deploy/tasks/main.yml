@@ -1,0 +1,55 @@
+---
+- name: Create folders
+  file:
+    path: "/storage/prometheus/{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  with_items:
+    - prometheus_data
+    - grafana_data
+
+- name: Copy compose file
+  copy:
+    src: "docker-compose.yml"
+    dest: "/storage/prometheus"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Copy prometheus file
+  template:
+    src: "prometheus.yml.j2"
+    dest: "/storage/prometheus/prometheus.yml"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Run compose up
+  shell: "docker compose up -d"
+  args:
+    chdir: /storage/prometheus
+    executable: /bin/bash
+  when: not ansible_check_mode
+
+- name: Install Nginx
+  apt:
+    name: "nginx"
+    state: present
+
+- name: Copy LB config
+  copy:
+    src: "proxy.conf"
+    dest: "/etc/nginx/conf.d"
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Remove default config
+  file:
+    path: "/etc/nginx/sites-available/default"
+    state: absent
+
+- name: Reload nginx after testing
+  shell: "nginx -t && nginx -s reload"

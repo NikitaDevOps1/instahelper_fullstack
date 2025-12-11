@@ -1,0 +1,21 @@
+---
+- name: Create folders
+  file:
+    path: "/storage/app/build"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Copy Dockerfile
+  copy:
+    src: "Dockerfile"
+    dest: "/storage/app/build"
+    owner: root 
+    group: root
+    mode: "0644"
+
+- name: Log into DockerHub
+  community.docker.docker_login:
+    username: "{{ dockerhub }}"
+    password: "{{ dockerhub_password }}"

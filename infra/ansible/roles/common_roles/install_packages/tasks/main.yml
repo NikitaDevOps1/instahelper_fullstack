@@ -1,0 +1,26 @@
+---
+- name: Update cache
+  apt:
+    update_cache: yes
+    upgrade: yes
+
+- name: Install packages
+  apt:
+    name:
+      - curl
+      - dnsutils
+      - gnupg
+      - htop
+      - iftop
+      - iproute2
+      - lsof
+      - nano
+      - ncdu
+      - net-tools
+      - nftables
+      - python3
+      - tcpdump
+      - tree
+      - vim
+    state: present
+  when: not ansible_check_mode

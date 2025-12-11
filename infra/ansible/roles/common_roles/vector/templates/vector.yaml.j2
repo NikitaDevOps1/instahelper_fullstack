@@ -1,0 +1,28 @@
+sources:
+  app_server_logs:
+    type: file
+    include: ["/var/log/*.log"]
+
+  application_container_logs:
+    type: file
+    include: ["/var/lib/docker/containers/*/*.log"]
+
+sinks:
+  elastic:
+    inputs:
+      - app_server_logs
+    type: "elasticsearch"
+    mode: "data_stream"
+    endpoints:
+      - "http://{{ hostvars['elk'].management_ip.address }}:9200"
+    data_stream:
+      dataset: "app_logs"
+      namespace: "default"
+      type: "logs"
+
+  elastic_logs_application:
+    inputs:
+      - application_container_logs
+    type: "elasticsearch"
+    mode: "data_stream"
+    endpoints:

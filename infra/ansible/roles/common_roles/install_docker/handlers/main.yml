@@ -1,0 +1,6 @@
+---
+- name: docker-start
+  systemd:
+    name: docker.service
+    state: started
+    enabled: yes

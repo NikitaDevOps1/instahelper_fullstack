@@ -1,0 +1,56 @@
+stages:
+  - lint
+  - build
+  - deploy_test
+  - deploy_prod
+
+test:
+  stage: lint
+  tags: [shell]
+  script:
+    - pwd
+    - ls -lsa
+    - go test -v ./...
+
+docker_build:
+  stage: build
+  tags: [shell]
+  script:
+    - cd build
+    - docker build -t mednik22/application:$CI_COMMIT_SHA .
+    - sudo docker push mednik22/application:$CI_COMMIT_SHA
+  after_script:
+    - rm -rf /storage/instahelper
+    - docker rmi -f mednik22/application
+
+deploy_test:
+  stage: deploy_test
+  tags: [shell]
+  only:
+    - uat
+    - main
+  before_script:
+    - eval $(ssh-agent -s)
+    - ssh-add ~/.ssh/sb_git
+    - git clone git@gitlab.skillbox.ru:nikita_medvedev_4/service.git
+  script:
+    - cd service
+    - ansible-playbook playbooks/application_deploy.yml -e version="${CI_COMMIT_SHA}" -e env="app_test" --vault-password-file=/opt/pass
+  after_script:
+    - rm -rf service
+
+deploy_prod:
+  stage: deploy_prod
+  tags: [shell]
+  only:
+    - main
+  before_script:
+    - eval $(ssh-agent -s)
+    - ssh-add ~/.ssh/sb_git
+    - git clone git@gitlab.skillbox.ru:nikita_medvedev_4/service.git
+  script:
+    - cd service
+    - ansible-playbook playbooks/application_deploy.yml -e version="${CI_COMMIT_SHA}" -e env="app_prod" --vault-password-file=/opt/pass
+  after_script:
+    - rm -rf service
+  when: manual

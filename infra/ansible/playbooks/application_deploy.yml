@@ -1,0 +1,25 @@
+---
+- name: Deploy application server
+  hosts: application
+  user: root
+  environment:
+    DEBIAN_FRONTEND: "noninteractive"
+
+  pre_tasks:
+    - name: Pause
+      pause:
+        prompt: For resume playing playbook press ctrl+c c, for abort - ctrl+c a
+      when: noninteractive is undefined or noninteractive != "yes"
+      tags:
+        - always
+
+  roles:
+    - roles/common_roles/install_packages
+    - roles/common_roles/install_docker
+    - roles/common_roles/prometheus_node_exporter
+    - roles/application_deploy
+    - roles/common_roles/vector
+
+  post_tasks:
+    - debug:
+        var: ansible_date_time.time
